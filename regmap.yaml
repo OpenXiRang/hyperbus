@@ -1,0 +1,57 @@
+ip: hyperbus
+contract: { aw: 8, dw: 32 }
+base: 0x10027000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: Control ([0] enable, [1] irq_en, [2] rwds_mask_en)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 1 }]
+  - name: cfg_lat
+    offset: 0x04
+    desc: Initial latency cycles (1..15)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 3 }]
+  - name: t_csm
+    offset: 0x08
+    desc: Maximum CS active cycle limit before abort
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 32 }]
+  - name: addr
+    offset: 0x0C
+    desc: Word target address
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: wdata
+    offset: 0x10
+    desc: Write data word
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: cmd
+    offset: 0x14
+    desc: Transaction command (1 read, 2 write, 3 cfi_id, 4 tcsm_probe)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: ca_hi
+    offset: 0x18
+    desc: Last emitted CA[47:16] frame bits
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: ca_lo
+    offset: 0x1C
+    desc: Last emitted CA[15:0] frame bits
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: rdata
+    offset: 0x20
+    desc: Read or CFI identity word
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sts
+    offset: 0x24
+    desc: Status ([0] done, [1] tcsm_abort, [7:4] cal_tap)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

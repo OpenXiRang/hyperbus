@@ -1,0 +1,57 @@
+name: hyperbus
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: hyperbus-xirang-bsv
+  display_name: HyperBus Memory Controller
+  summary: HyperRAM/HyperFlash memory controller with CA[47:0] command framing, RWDS latency/masking, and tCSM watchdog.
+  category: memory
+  subcategories:
+  - hyperbus
+  - hyperram
+  ip_family: hyperbus
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  words:
+    type: int
+    default: 32
+    range: [16, 64]
+features:
+  hyperflash:
+    type: bool
+    default: false
+    desc: Enable HyperFlash CFI device identity and command sequences
+test:
+  unused:
+  - cmd_wr
+  - cmd_wr_val
+  extra:
+  - words: 16
+    hyperflash: false
+  - words: 64
+    hyperflash: true
+emit:
+- kind: bsv
+  package: Hyperbus
+  module: mkHyperbus
+  config_type: HyperbusCfg
+  interface: HyperbusIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
