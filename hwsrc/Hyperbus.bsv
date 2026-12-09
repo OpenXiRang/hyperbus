@@ -4,6 +4,7 @@ import Vector::*;
 import ConfigReg::*;
 import RegIf::*;
 import HyperbusRegs::*;
+import HyperCa::*;
 
 typedef struct {
   Bool hyperflash;
@@ -53,7 +54,7 @@ module mkHyperbus#(HyperbusCfg cfg)(HyperbusIfc#(aw, dw, words))
         busyR <= False;
         doneR <= True;
         Bit#(32) idx = r.addr;
-        if (opR == 8'h4 || zeroExtend(r.cfg_lat[7:0]) > r.t_csm) begin
+        if (hyperIsErr(opR, r.cfg_lat[7:0], r.t_csm)) begin
           errR <= True;
         end else if (opR == 8'h1) begin
           Bit#(32) rv = 0;
@@ -64,15 +65,13 @@ module mkHyperbus#(HyperbusCfg cfg)(HyperbusIfc#(aw, dw, words))
           for (Integer i = 0; i < nWords; i = i + 1)
             if (idx == fromInteger(i)) mem[i] <= r.wdata;
         end else if (opR == 8'h3) begin
-          rdatR <= cfg.hyperflash ? 32'h007E_227E : 32'h0C86_0001;
+          rdatR <= hyperDevId(cfg.hyperflash);
         end
       end
     end else if (cmdP[0]) begin
       cmdP[0] <= False;
       Bit#(8) c = cmdV[0];
-      Bit#(1) isRd = (c == 8'h1 || c == 8'h3) ? 1'b1 : 1'b0;
-      Bit#(1) asReg = (c == 8'h3) ? 1'b1 : 1'b0;
-      Bit#(48) ca = { isRd, asReg, 1'b1, r.addr, 13'b0 };
+      Bit#(48) ca = packCa48(c, r.addr);
       caHiR   <= ca[47:16];
       caLoR   <= zeroExtend(ca[15:0]);
       opR     <= c;

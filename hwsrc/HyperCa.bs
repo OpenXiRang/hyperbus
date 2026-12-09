@@ -1,0 +1,17 @@
+package HyperCa(
+  packCa48,
+  hyperDevId,
+  hyperIsErr
+) where
+
+packCa48 :: Bit 8 -> Bit 32 -> Bit 48
+packCa48 cmd addr =
+  let isRd  :: Bit 1 = if cmd == 0x1 || cmd == 0x3 then 1 else 0
+      asReg :: Bit 1 = if cmd == 0x3 then 1 else 0
+  in isRd ++ asReg ++ (1 :: Bit 1) ++ addr ++ (0 :: Bit 13)
+
+hyperDevId :: Bool -> Bit 32
+hyperDevId isFlash = if isFlash then 0x007E227E else 0x0C860001
+
+hyperIsErr :: Bit 8 -> Bit 8 -> Bit 32 -> Bool
+hyperIsErr op cfgLat tcsm = op == 0x4 || zeroExtend cfgLat > tcsm
